@@ -1,0 +1,109 @@
+<div class="products-container">
+  <h2>Products Management</h2>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+  <div class="actions-bar">
+    <button class="btn btn-primary" (click)="openCreateModal()">Add Product</button>
+    <button class="btn btn-secondary" (click)="downloadCSV()">Download CSV</button>
+    <button class="btn btn-secondary" (click)="downloadXLSX()">Download XLSX</button>
+  </div>
+
+  <div class="bulk-upload">
+    <h3>Bulk Upload</h3>
+    <input type="file" accept=".csv" (change)="onBulkFileSelected($event)">
+    <button class="btn btn-primary" (click)="uploadBulk()" [disabled]="!bulkFile || loading">
+      Upload CSV
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="form-group">
+      <input type="text" class="form-control" placeholder="Search products..." 
+             [(ngModel)]="searchTerm" (keyup.enter)="onSearch()">
+    </div>
+    <div class="form-group">
+      <select class="form-control" [(ngModel)]="selectedCategoryId" (change)="onSearch()">
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category.id">
+          {{ category.name }}
+        </option>
+      </select>
+    </div>
+    <button class="btn btn-primary" (click)="onSearch()">Search</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <table class="table" *ngIf="!loading">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th (click)="onSort('name')" style="cursor: pointer;">
+          Name {{ sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}
+        </th>
+        <th (click)="onSort('price')" style="cursor: pointer;">
+          Price {{ sortBy === 'price' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}
+        </th>
+        <th>Category</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of products">
+        <td>{{ product.id }}</td>
+        <td>{{ product.name }}</td>
+        <td>${{ product.price }}</td>
+        <td>{{ product.category?.name }}</td>
+        <td>
+          <button class="btn btn-secondary" (click)="openEditModal(product)">Edit</button>
+          <button class="btn btn-danger" (click)="deleteProduct(product.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button class="btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+      Previous
+    </button>
+    <span>Page {{ currentPage }} of {{ totalPages }}</span>
+    <button class="btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+      Next
+    </button>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showModal">
+  <div class="modal-content">
+    <h3>{{ editingProduct ? 'Edit Product' : 'Create Product' }}</h3>
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" class="form-control" [(ngModel)]="productForm.name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" class="form-control" [(ngModel)]="productForm.price" name="price" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-control" [(ngModel)]="productForm.categoryId" name="categoryId" required>
+          <option value="0">Select Category</option>
+          <option *ngFor="let category of categories" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Image</label>
+        <input type="file" (change)="onFileSelected($event)" accept="image/*">
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
